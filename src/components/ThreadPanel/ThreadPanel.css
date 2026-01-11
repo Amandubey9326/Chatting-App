@@ -1,0 +1,377 @@
+.thread-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 30vw; /* occupy 30% of the screen */
+  min-width: 320px;
+  max-width: 480px;
+  background: #fff;
+  border-left: 1px solid #ddd;
+  box-shadow: -6px 0 18px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 9999;
+  
+}
+.thread-header {
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 12px;
+  border-bottom: 1px solid #eee;
+  background: #fafafa;
+  
+}
+.thread-title{font-weight:600}
+.thread-close{background:transparent;border:none;cursor:pointer}
+.thread-parent{
+  padding:12px;
+  border-bottom:1px solid #f0f0f0;
+  display:flex;flex-direction:column;
+  gap:6px;
+  height:150px;
+  overflow:scroll;  
+  width: 100%;
+  scrollbar-width: none;
+
+}
+.parent-sender{
+  font-weight:600;
+  margin-bottom:4px;
+  height:20px;
+}
+.parent-text{
+  color:#333;
+
+ 
+}
+.thread-replies{
+  padding: 15px 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Thread Message Styling - Same as Main Messages */
+.thread-message-item {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Sent Messages (Right Side) */
+.thread-message-item.sent {
+  background: #d2f8c8;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+/* Received Messages (Left Side) */
+.thread-message-item.received {
+  background: #ffffff;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.thread-sender-name {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 4px;
+}
+
+.thread-message-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.thread-message-content {
+  flex: 1;
+}
+
+.thread-message-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.thread-message-item.sent .thread-message-actions {
+  left: -50px;
+}
+
+.thread-message-item.received .thread-message-actions {
+  right: -40px;
+}
+
+/* Thread menu icon */
+.thread-menu-icon {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.thread-message-item:hover .thread-menu-icon {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.thread-menu-icon.menu-left {
+  right: -40px;
+}
+
+.thread-menu-icon.menu-right {
+  left: -40px;
+}
+
+/* Thread message menu */
+.thread-message-menu {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 140px;
+  max-width: 200px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+  top: 100%;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* Position menu based on message alignment */
+.thread-message-item.sent .thread-message-menu {
+  right: 0;
+  left: auto;
+}
+
+.thread-message-item.received .thread-message-menu {
+  left: 0;
+  right: auto;
+}
+
+.thread-message-menu div {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+.thread-message-menu div:last-child {
+  border-bottom: none;
+}
+
+.thread-message-menu div:hover {
+  background: #f5f5f5;
+}
+
+.thread-message-menu div:active {
+  background: #e0e0e0;
+}
+
+.thread-message-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 6px;
+}
+
+.thread-message-time {
+  font-size: 10px;
+  color: #6b6b6b;
+  margin-top: 4px;
+  text-align: right;
+}
+
+/* Media in threads */
+.thread-chat-image,
+.thread-chat-video {
+  max-width: 180px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  max-height: 180px;
+}
+
+.thread-chat-image:hover,
+.thread-chat-video:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Emoji button styling */
+.thread-message-item .emoji-button {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.2s ease;
+  opacity: 0;
+  pointer-events: none;
+  margin-left: 6px;
+}
+
+.thread-message-item:hover .emoji-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.thread-message-item .emoji-button:hover {
+  transform: translateY(-1px);
+}
+
+.emoji-button.menu-left {
+  right: -70px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.emoji-button.menu-right {
+  left: -70px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Reaction picker in threads */
+.thread-message-item .reaction-picker {
+  position: absolute;
+  bottom: 8px;
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 6px;
+  display: flex;
+  gap: 6px;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  z-index: 300;
+}
+
+.thread-message-item.sent .reaction-picker {
+  right: 100%;
+  left: auto;
+  margin-right: 8px;
+}
+
+.thread-message-item.received .reaction-picker {
+  left: 100%;
+  right: auto;
+  margin-left: 8px;
+}
+
+.thread-message-item .reaction-picker > div {
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.thread-message-item .reaction-picker > div:hover {
+  background: #f4f4f4;
+}
+
+/* Reaction list in threads */
+.thread-message-item .reaction-list {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+  padding: 2px 4px;
+  border-radius: 12px;
+}
+
+.thread-message-item.sent .reaction-list {
+  justify-content: flex-end;
+}
+
+.thread-message-item.received .reaction-list {
+  justify-content: flex-start;
+}
+
+.thread-message-item .reaction {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 4px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.thread-message-item .reaction.reacted {
+  background: #0b84ff;
+  color: #fff;
+  border-color: #0b84ff;
+  margin-bottom: -90px;
+  /* margin-right: -69px; */
+}
+.thread-composer{padding:8px;border-top:1px solid #f0f0f0}
+
+/* receipts */
+.receipt{font-size:12px}
+.receipt.sent{color:#666}
+.receipt.delivered{color:#666}
+.receipt.seen{color:#0b84ff}
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .thread-message-menu {
+    min-width: 120px;
+    font-size: 14px;
+  }
+  
+  .thread-message-menu div {
+    padding: 10px 14px;
+  }
+
+  .thread-menu-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .thread-message-item .emoji-button {
+    width: 18px;
+    height: 18px;
+    font-size: 14px;
+  }
+
+  .thread-menu-icon.menu-left {
+    right: -35px;
+  }
+
+  .thread-menu-icon.menu-right {
+    left: -35px;
+  }
+
+  .emoji-button.menu-left {
+    right: -60px;
+  }
+
+  .emoji-button.menu-right {
+    left: -60px;
+  }
+}

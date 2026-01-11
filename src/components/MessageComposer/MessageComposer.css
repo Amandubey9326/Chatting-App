@@ -1,0 +1,74 @@
+.composer-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid #e0e0e0;
+  background: #fff;
+  bottom: 0;
+}
+
+
+.composer-input {
+  flex: 1;
+  padding: 12px 18px;
+  font-size: 15px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  outline: none;
+  background: #fafafa;
+}
+
+.composer-input:focus {
+  border-color: #4caf50;
+  box-shadow: 0 0 4px rgba(76,175,80,0.3);
+}
+
+.send-button {
+  border: none;
+  width: 38px;
+  height: 38px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.send-button img {
+  width: 28px;
+  height: 28px;
+  filter: invert(39%) sepia(98%) saturate(749%) hue-rotate(174deg) brightness(91%) contrast(87%);
+}
+
+.attach-menu {
+  position: absolute;
+  bottom: 60px;
+  right: 15px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 150px;
+}
+
+.attached-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.attach-menu label {
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.attach-menu label:hover {
+  background: #f0f0f0;
+}

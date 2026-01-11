@@ -1,0 +1,297 @@
+/* =========================
+   PROFILE PANEL CONTAINER
+========================= */
+
+.profile-panel {
+  width: 30%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-left: 1px solid #e0e0e0;
+  box-sizing: border-box;
+  overflow-y: auto;
+
+}
+
+/* =========================
+   PROFILE HEADER
+========================= */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 14px 16px;
+  border-bottom: 1px solid #e0e0e0;
+
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.profile-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.profile-header button {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* =========================
+   AVATAR
+========================= */
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+
+  border-radius: 50%;
+  object-fit: cover;
+
+  margin: 20px auto 10px;
+  display: block;
+}
+
+/* =========================
+   USER / GROUP INFO
+========================= */
+
+.profile-panel h4 {
+  text-align: center;
+  font-size: 18px;
+  margin: 8px 0 4px;
+}
+
+.profile-panel p {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin: 4px 0;
+}
+
+/* =========================
+   OPTIONAL SECTIONS
+========================= */
+
+/* Section wrapper if you add buttons later */
+.profile-section {
+  padding: 12px 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.profile-section-title {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 8px;
+}
+
+/* Action buttons (Block, Mute, etc.) */
+.profile-action {
+  padding: 10px 0;
+  font-size: 14px;
+  cursor: pointer;
+  color: #333;
+}
+
+.profile-action.danger {
+  color: #e53935;
+}
+.user-profile-action {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  justify-content: center;
+  padding: 10px;
+  min-height: auto;
+}
+
+.user-profile-action > div:first-child {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.user-profile-action button {
+  border: 1px solid #e53935;
+  background: none;
+  color: #e53935;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-profile-action button:hover {
+  background: #ffe6e6;
+  color: #c62828;
+  border-color: #c62828;
+}
+
+/* Add members panel */
+.add-members-panel { 
+  padding: 16px; 
+  background: #f9f9f9; 
+  border-radius: 8px; 
+  margin-top: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.add-users-list { 
+  max-height: 200px; 
+  overflow-y: auto; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+  margin: 12px 0;
+}
+
+.user-checkbox { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  padding: 8px; 
+  border-radius: 6px; 
+  cursor: pointer; 
+  transition: background 0.2s ease;
+}
+
+.user-checkbox:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.user-checkbox input[type="checkbox"] { 
+  width: 16px; 
+  height: 16px; 
+}
+
+.user-avatar-sm { 
+  width: 28px; 
+  height: 28px; 
+  border-radius: 50%; 
+  object-fit: cover; 
+}
+
+.add-members-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.add-members-actions button {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.add-members-actions button.success {
+  border-color: #4CAF50;
+  color: #4CAF50;
+}
+
+.add-members-actions button.success:hover {
+  background: #4CAF50;
+  color: white;
+}
+
+/* Members list */
+.members-list ul { list-style: none; padding: 0; margin: 0; display:flex; flex-direction:column; gap:8px }
+.member-item { display:flex; justify-content:space-between; align-items:center; padding:8px; border-radius:8px; border:1px solid #f0f0f0 }
+.member-left { display:flex; gap:8px; align-items:center }
+.member-right { display:flex; gap:8px; align-items:center }
+.role-select { padding:6px 8px; border-radius:6px; border:1px solid #ddd; background:#fff }
+.member-scope { font-size:12px; color:#666 }
+
+
+/* Delete Chat Button Specific Styling */
+.user-profile-action button.danger {
+  border: 1px solid #e53935;
+  background: none;
+  color: #e53935;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.user-profile-action button.danger:hover {
+  background: #e53935;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(229, 57, 53, 0.3);
+}
+
+.user-profile-action button.success {
+  border: 1px solid #4CAF50;
+  background: none;
+  color: #4CAF50;
+  font-weight: bold;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-profile-action button.success:hover {
+  background: #4CAF50;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+}
+
+/* Responsive design for profile panel */
+@media (max-width: 768px) {
+  .profile-panel {
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background: white;
+  }
+  
+  .user-profile-action {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .user-profile-action button {
+    width: 100%;
+    padding: 12px 20px;
+  }
+}
+/* Delete Chat Button Loading State */
+.delete-chat-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #ccc !important;
+  border-color: #ccc !important;
+  color: #666 !important;
+}
+
+.delete-chat-btn:disabled:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}

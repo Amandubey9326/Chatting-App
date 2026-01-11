@@ -1,0 +1,182 @@
+.call-history-container {
+  height: 100%;
+  overflow-y: auto;
+  color: black;
+  max-height:90%;
+}
+
+.call-history-list {
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: auto;
+}
+
+.call-history-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #3f34e2;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.call-history-item:hover {
+  background-color: #323fec;
+}
+
+.call-history-item:last-child {
+  border-bottom: none;
+}
+
+.call-avatar-container {
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.call-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.call-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.call-name {
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call-details {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.call-direction-icon {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.call-direction-icon.incoming.missed {
+  color: #f15c6d;
+}
+
+.call-direction-icon.incoming.answered {
+  color: #00a884;
+}
+
+.call-direction-icon.outgoing {
+  color: #00a884;
+}
+
+.call-time-text {
+  color: #8696a0;
+  font-size: 13px;
+}
+
+.call-action {
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+.call-type-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  color: #8696a0;
+}
+
+.call-type-btn:hover {
+  background-color: #2a2f32;
+}
+
+/* Empty state */
+.no-calls-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.no-calls-icon {
+  font-size: 64px;
+  opacity: 0.3;
+  margin-bottom: 16px;
+}
+
+.no-calls-text {
+  font-size: 16px;
+  color: #8696a0;
+  margin-bottom: 8px;
+}
+
+.no-calls-subtitle {
+  font-size: 14px;
+  color: #667781;
+}
+
+/* Loading state */
+.loading-text {
+  text-align: center;
+  padding: 40px 20px;
+  color: #8696a0;
+  font-size: 16px;
+}
+
+/* Scroll styling */
+.call-history-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.call-history-container::-webkit-scrollbar-track {
+  background: #0b141a;
+}
+
+.call-history-container::-webkit-scrollbar-thumb {
+  background: #2a2f32;
+  border-radius: 2px;
+}
+
+.call-history-container::-webkit-scrollbar-thumb:hover {
+  background: #3c4043;
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .call-history-item {
+    padding: 10px 12px;
+  }
+  
+  .call-avatar {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .call-name {
+    font-size: 15px;
+  }
+  
+  .call-details {
+    font-size: 12px;
+  }
+  
+  .call-type-btn {
+    font-size: 18px;
+    padding: 6px;
+  }
+}

@@ -1,0 +1,31 @@
+.chat-body {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: linear-gradient(#fad6ac, #6a7d91);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Message bubble */
+.message-item {
+  max-width: 70%;
+  width: fit-content;      /* <— SUPER IMPORTANT */
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  position: relative;
+  display: block;          /* inline-block also works */
+}
+
+/* Sent → LEFT */
+.sent {
+  background: #dcf8c6;
+  align-self: flex-start;
+}
+
+/* Received → RIGHT */
+.received {
+  background: #fff;
+  align-self: flex-end;
+}
