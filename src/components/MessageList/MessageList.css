@@ -1,8 +1,10 @@
 .chat-body {
-  padding: 15px 20px;
+  padding: 20px 24px;
   overflow-y: auto;
-  height: calc(100vh - 130px);
+  height: calc(100vh - 150px);
   scroll-behavior: smooth;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
 }
 
 /* MESSAGE WRAPPER */
@@ -34,9 +36,11 @@
 
 /* SENT (Right Side) */
 .message-item.sent {
-  background: #d2f8c8;       /* Light WhatsApp green */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
 /* RECEIVED (Left Side) */
@@ -44,6 +48,7 @@
   background: #ffffff;
   align-self: flex-start;
   border-bottom-left-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .group-sender-name {
@@ -72,10 +77,11 @@
 /* TIME + TICKS */
 .message-time {
   font-size: 10px;
-  color: #6b6b6b;
+  color: #000000;
   margin-top: 4px;
   text-align: right;
 }
+
 .read-receipt {
   margin-left: 4px;
 }
@@ -324,10 +330,22 @@
   margin-left: 8px;
   font-size: 12px;
   vertical-align: middle;
+  color: #000000;
+  background: transparent;
+  transition: color 0.3s ease;
 }
-.receipt.sent { color: #666; }
-.receipt.delivered { color: #666; }
-.receipt.seen { color: #0b84ff; }
+.receipt.sent { 
+  color: #000000;
+  background: transparent;
+}
+.receipt.delivered { 
+  color: #000000;
+  background: transparent;
+}
+.receipt.seen { 
+  color: #0b84ff;
+  background: transparent;
+}
 
 /* Emoji quick button */
 .emoji-button {
@@ -411,6 +429,27 @@
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
   margin: 4px 0;
   min-width: 200px;
+}
+
+/* Action Message Styles */
+.action-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px 0;
+  width: 100%;
+}
+
+.action-message-content {
+  background: rgba(102, 126, 234, 0.1);
+  color: #010102;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  max-width: 80%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
 }
 
 .call-message-header {

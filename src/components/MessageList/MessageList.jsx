@@ -1,15 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { CometChat } from "@cometchat/chat-sdk-javascript";
 import "../MessageList/MessageList.css";
 import { useMessages } from "../../Context/usemessagecontext.jsx";
 import menuIcon from "../../assets/menu.png";
-import ThreadPanel from "../ThreadPanel/ThreadPanel";
 import ImageViewer from "../ImageViewer/ImageViewer";
 import { GoReply } from "react-icons/go";
 
 
 function MessageList({ conversation, isGroup }) {
-  const { fetchMessages, messages, addMessage, markMessageDeleted, openThread, closeThread, threadParent, addReaction, removeReaction } = useMessages();
+  const { fetchMessages, messages, addMessage, markMessageDeleted, openThread, closeThread, addReaction, removeReaction, setMessages } = useMessages();
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [activeReactionId, setActiveReactionId] = useState(null);
@@ -17,6 +16,7 @@ function MessageList({ conversation, isGroup }) {
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedMediaType, setSelectedMediaType] = useState("image");
   const reactionOptions = ['👍','❤️','😂','😮','😢','👏'];
+  const messageListRef = useRef(null);
 
   const isUserChat = !isGroup && !!conversation?.uid;
   const isGroupChat = isGroup && !!conversation?.guid;
@@ -27,6 +27,21 @@ function MessageList({ conversation, isGroup }) {
       .then(user => setLoggedInUser(user))
       .catch(err => console.log("User fetch error", err));
   }, []);
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    if (messageListRef.current) {
+      // Use setTimeout to ensure DOM has updated
+      setTimeout(() => {
+        if (messageListRef.current) {
+          messageListRef.current.scrollTo({
+            top: messageListRef.current.scrollHeight,
+            behavior: 'smooth'
+          });
+        }
+      }, 100);
+    }
+  }, [messages]);
 
   // ======================================================
   // FETCH MESSAGES
@@ -98,12 +113,26 @@ function MessageList({ conversation, isGroup }) {
         // message delivery/read events (may vary by SDK version)
         onMessageDelivered: (deliveredMessage) => {
           console.log('Message delivered:', deliveredMessage);
-          addMessage(deliveredMessage);
+          // Update the message with delivery status
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === deliveredMessage.id
+                ? { ...msg, deliveredAt: deliveredMessage.deliveredAt || Math.floor(Date.now() / 1000) }
+                : msg
+            )
+          );
         },
 
         onMessageRead: (readMessage) => {
           console.log('Message read:', readMessage);
-          addMessage(readMessage);
+          // Update the message with read status
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === readMessage.id
+                ? { ...msg, readAt: readMessage.readAt || Math.floor(Date.now() / 1000) }
+                : msg
+            )
+          );
         },
 
         // reaction update listener (SDK may emit this)
@@ -219,32 +248,74 @@ function MessageList({ conversation, isGroup }) {
     return null;
   };
 
+  // Render action messages (member added, left, kicked, etc.)
+  const renderActionMessage = (msg) => {
+    if (msg.category !== 'action') return null;
+
+    let actionText = '';
+    
+    // If message already has formatted text, use it
+    if (msg.message && typeof msg.message === 'string') {
+      actionText = msg.message;
+    } else {
+      // Try multiple properties to get the user name
+      const actionBy = msg.actionBy?.name || msg.actionBy?.uid || msg.sender?.name || msg.sender?.uid || 'Someone';
+      const actionOn = msg.actionOn?.name || msg.actionOn?.uid || msg.receiver?.name || msg.receiver?.uid || 'Someone';
+
+      switch (msg.action) {
+        case 'added':
+          actionText = `${actionBy} added ${actionOn}`;
+          break;
+        case 'joined':
+          // For joined action, actionOn is the user who joined
+          actionText = `${actionOn} joined`;
+          break;
+        case 'left':
+          actionText = `${actionOn} left`;
+          break;
+        case 'kicked':
+          actionText = `${actionBy} kicked ${actionOn}`;
+          break;
+        case 'banned':
+          actionText = `${actionBy} banned ${actionOn}`;
+          break;
+        case 'unbanned':
+          actionText = `${actionBy} unbanned ${actionOn}`;
+          break;
+        case 'scopeChanged':
+          actionText = `${actionBy} changed ${actionOn}'s role`;
+          break;
+        default:
+          actionText = 'Group action occurred';
+      }
+    }
+
+    return (
+      <div className="action-message" key={msg.id || msg.muid}>
+        <div className="action-message-content">
+          {actionText}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="chat-body">
+    <div className="chat-body" ref={messageListRef}>
       <div className="message-list-wrapper">
         {messages
           .filter((m) => !m?.metadata?.parentMessageId) // hide thread replies from main list
           .map((msg) => {
+            // Check if this is an action message
+            if (msg.category === 'action') {
+              return renderActionMessage(msg);
+            }
+
             const isSentByMe = msg?.sender?.uid === loggedInUser?.uid;
 
             return (
               <div
                 key={msg.id || msg.muid}
                 className={`message-item ${isSentByMe ? "sent" : "received"}`}
-                onClick={(e) => {
-                  // Don't open thread if clicking on menu, reactions, images, or videos
-                  if (e.target.closest('.message-actions') || 
-                      e.target.closest('.message-menu') || 
-                      e.target.closest('.reaction-picker') ||
-                      e.target.closest('.reaction-list') ||
-                      e.target.closest('.chat-image') ||
-                      e.target.closest('.chat-video') ||
-                      e.target.closest('.join-call-btn')) {
-                    return;
-                  }
-                  handleOpenThread(msg);
-                }}
-                style={{ cursor: 'pointer' }}
               >
                 {isGroupChat && !isSentByMe && (
                   <div className="group-sender-name">{msg.sender?.name}</div>
@@ -466,11 +537,6 @@ function MessageList({ conversation, isGroup }) {
           })}
 
       </div>
-
-      {/* Thread panel */}
-      {threadParent && (
-        <ThreadPanel parent={threadParent} onClose={closeThread} receiver={conversation} isGroup={isGroup} />
-      )}
 
       {/* Image Viewer */}
       <ImageViewer

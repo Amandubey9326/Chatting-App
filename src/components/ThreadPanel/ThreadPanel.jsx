@@ -159,7 +159,7 @@ function ThreadPanel({ parent, onClose, receiver, isGroup }) {
             <i className="deleted-text">Message was deleted</i>
           ) : (
             <>
-              {parent?.text || parent?.data?.text}
+              {(parent?.type === "text" || !parent?.type) && (parent?.text || parent?.data?.text)}
               {parent?.type === "image" && (
                 <img 
                   src={parent?.data?.url} 
@@ -182,6 +182,16 @@ function ThreadPanel({ parent, onClose, receiver, isGroup }) {
                 >
                   <source src={parent.data.url} />
                 </video>
+              )}
+              {parent?.type === "audio" && parent?.data?.url && (
+                <audio controls src={parent.data.url} className="parent-audio">
+                  Your browser does not support the audio element.
+                </audio>
+              )}
+              {parent?.type === "file" && (
+                <a href={parent?.data?.url} download className="parent-file">
+                  📎 Download File
+                </a>
               )}
             </>
           )}

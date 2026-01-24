@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { CometChat } from "@cometchat/chat-sdk-javascript";
 import phone from "../../assets/phone.png";
 import info from "../../assets/info.png";
@@ -6,6 +6,7 @@ import video from "../../assets/video.png";
 import back from "../../assets/back.png";
 import MessageComposer from "../MessageComposer/MessageComposer";
 import MessageList from "../MessageList/MessageList";
+import ThreadPanel from "../ThreadPanel/ThreadPanel";
 import "../MessageHeader/Messageheader.css";
 import { useState, useEffect } from "react";
 import ProfilePanel from "../ProfilePanel/ProfilePanel";
@@ -29,19 +30,49 @@ function MessageHeader({ selecteduser, globalCallState }) {
   const setCallState = globalCallState?.setCallState || setLocalCallState;
   
   const { state } = useLocation();
+  const { uid } = useParams();
   const navigate = useNavigate();
 
   const [typingUser, setTypingUser] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
   const [leftGroup, setLeftGroup] = useState(false);
   const [isMember, setIsMember] = useState(false);
+  const [conversation, setConversation] = useState(state?.conversation || state?.user || state?.group);
+  const [loading, setLoading] = useState(!conversation);
 
-  const conversation = state?.conversation || state?.user || state?.group;
-  const isGroup = state?.group || conversation?.type === "group";
+  // Recalculate isGroup whenever conversation changes
+  const isGroup = conversation?.type === "group" || conversation?.guid !== undefined;
 
   const { isBlocked } = useBlock();
   const blocked =
     !isGroup && conversation?.uid ? isBlocked(conversation.uid) : false;
+
+  // Fetch conversation data if not available (on refresh)
+  useEffect(() => {
+    const fetchConversationData = async () => {
+      if (conversation) {
+        setLoading(false);
+        return;
+      }
+
+      if (!uid) return;
+
+      try {
+        setLoading(true);
+        // Try to fetch user data
+        const user = await CometChat.getUser(uid);
+        setConversation(user);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching conversation data:", error);
+        setLoading(false);
+        // Optionally navigate back to chat list
+        // navigate('/chat');
+      }
+    };
+
+    fetchConversationData();
+  }, [uid, conversation]);
 
   // Clear call function
   const clearCall = () => {
@@ -60,26 +91,101 @@ function MessageHeader({ selecteduser, globalCallState }) {
   useEffect(() => {
     if (!isGroup || !conversation?.guid) return;
 
-    CometChat.getLoggedinUser().then((loggedUser) => {
-      const request = new CometChat.GroupMembersRequestBuilder(
-        conversation.guid
-      )
-        .setLimit(100)
-        .build();
+    const fetchMembers = async () => {
+      try {
+        const loggedUser = await CometChat.getLoggedinUser();
+        const request = new CometChat.GroupMembersRequestBuilder(
+          conversation.guid
+        )
+          .setLimit(100)
+          .build();
 
-      request.fetchNext().then(
-        (members) => {
-          const exists = members.some((m) => m.uid === loggedUser.uid);
-          setIsMember(exists);
-          setLeftGroup(!exists);
+        const members = await request.fetchNext();
+        const exists = members.some((m) => m.uid === loggedUser.uid);
+        setIsMember(exists);
+        setLeftGroup(!exists);
+        
+        // Update conversation member count
+        setConversation(prev => ({
+          ...prev,
+          membersCount: members.length
+        }));
+      } catch (error) {
+        console.error("Error fetching group members:", error);
+        setIsMember(false);
+        setLeftGroup(true);
+      }
+    };
+
+    fetchMembers();
+
+    // Add GroupListener for real-time updates
+    const listenerID = "GROUP_LISTENER_" + conversation.guid;
+    
+    CometChat.addGroupListener(
+      listenerID,
+      new CometChat.GroupListener({
+        onMemberAddedToGroup: (message, userAdded, userAddedBy, userAddedIn) => {
+          console.log("Member added to group:", userAdded);
+          // Update member count
+          if (userAddedIn.guid === conversation.guid) {
+            setConversation(prev => ({
+              ...prev,
+              membersCount: (prev?.membersCount || 0) + 1
+            }));
+          }
         },
-        () => {
-          setIsMember(false);
-          setLeftGroup(true);
+        onMemberJoinedGroup: (message, joinedUser, joinedGroup) => {
+          console.log("Member joined group:", joinedUser);
+          // Update member count
+          if (joinedGroup.guid === conversation.guid) {
+            setConversation(prev => ({
+              ...prev,
+              membersCount: (prev?.membersCount || 0) + 1
+            }));
+          }
+        },
+        onMemberLeftGroup: (message, leftUser, leftGroup) => {
+          console.log("Member left group:", leftUser);
+          // Update member count
+          if (leftGroup.guid === conversation.guid) {
+            setConversation(prev => ({
+              ...prev,
+              membersCount: Math.max((prev?.membersCount || 1) - 1, 0)
+            }));
+          }
+        },
+        onMemberKickedFromGroup: (message, kickedUser, kickedBy, kickedFrom) => {
+          console.log("Member kicked from group:", kickedUser);
+          // Update member count
+          if (kickedFrom.guid === conversation.guid) {
+            setConversation(prev => ({
+              ...prev,
+              membersCount: Math.max((prev?.membersCount || 1) - 1, 0)
+            }));
+          }
+        },
+        onMemberBannedFromGroup: (message, bannedUser, bannedBy, bannedFrom) => {
+          console.log("Member banned from group:", bannedUser);
+          // Update member count
+          if (bannedFrom.guid === conversation.guid) {
+            setConversation(prev => ({
+              ...prev,
+              membersCount: Math.max((prev?.membersCount || 1) - 1, 0)
+            }));
+          }
+        },
+        onMemberUnbannedFromGroup: (message, unbannedUser, unbannedBy, unbannedFrom) => {
+          console.log("Member unbanned from group:", unbannedUser);
+          // Member unbanned doesn't automatically add them back
         }
-      );
-    });
-  }, [conversation, isGroup]);
+      })
+    );
+
+    return () => {
+      CometChat.removeGroupListener(listenerID);
+    };
+  }, [conversation?.guid, isGroup]);
 
   /* ==============================
      INFO BUTTON CLICK HANDLER
@@ -152,7 +258,7 @@ function MessageHeader({ selecteduser, globalCallState }) {
     return conversation?.status === "online" ? "Online" : "Offline";
   };
 
-  const { threadParent } = useMessages();
+  const { threadParent, closeThread } = useMessages();
 
   const startAudioCall = () => {
     const receiverId = isGroup ? conversation.guid : conversation.uid;
@@ -214,10 +320,38 @@ function MessageHeader({ selecteduser, globalCallState }) {
 
   return (
     <div className="chat-wrapper">
-      {/* Only add CallListener if no global call state is provided */}
-      {!globalCallState && (
-        <CallListener 
-          setIncomingCall={setIncomingCall}
+      {loading ? (
+        <div className="chat-container">
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: '100vh',
+            fontSize: '18px',
+            color: '#667eea'
+          }}>
+            Loading conversation...
+          </div>
+        </div>
+      ) : !conversation ? (
+        <div className="chat-container">
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: '100vh',
+            fontSize: '18px',
+            color: '#e53935'
+          }}>
+            Conversation not found
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Only add CallListener if no global call state is provided */}
+          {!globalCallState && (
+            <CallListener 
+              setIncomingCall={setIncomingCall}
           setOutgoingCall={setOutgoingCall}
           setCallState={setCallState}
           clearCall={clearCall}
@@ -227,7 +361,7 @@ function MessageHeader({ selecteduser, globalCallState }) {
       <div className={`chat-container ${showProfile ? "shrink" : ""} ${threadParent ? 'thread-open' : ''}`}>
         {/* HEADER */}
         <div className="message-header">
-          <img src={back} className="back-icon" onClick={() => navigate(-1)} />
+          <img src={back} className="back-icon" onClick={() => navigate('/chat')} />
 
           <img
             src={
@@ -302,6 +436,16 @@ function MessageHeader({ selecteduser, globalCallState }) {
         />
       )}
 
+      {/* THREAD PANEL */}
+      {threadParent && (
+        <ThreadPanel
+          parent={threadParent}
+          onClose={closeThread}
+          receiver={conversation}
+          isGroup={isGroup}
+        />
+      )}
+
       {/* CALL UI - Only show if no global call state is provided */}
       {!globalCallState && (
         <CallUI
@@ -321,6 +465,8 @@ function MessageHeader({ selecteduser, globalCallState }) {
           clearCall={clearCall}
           callState={callState}
         />
+      )}
+        </>
       )}
     </div>
   );

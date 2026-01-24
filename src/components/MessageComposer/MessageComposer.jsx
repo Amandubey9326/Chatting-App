@@ -11,6 +11,7 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
   const [showAttachmentOptions, setShowAttachmentOptions] = useState(false);
   const [text, setText] = useState("");
   const [editingMessage, setEditingMessage] = useState(null);
+  const [isSending, setIsSending] = useState(false);
 
   const typingTimeoutRef = useRef(null);
   const isTypingRef = useRef(false);
@@ -27,7 +28,7 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
 
   // ✅ SEND TEXT MESSAGE or EDIT
   const handleSend = async () => {
-    if (isBlocked) return null;
+    if (isBlocked || isSending) return null;
 
     const msgText = text.trim();
     if (!msgText || !receiver) return;
@@ -56,12 +57,15 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
       }
     }
 
+    setIsSending(true);
     try {
       const sentMessage = await CometChat.sendMessage(textMessage);
       addMessage(sentMessage);
       setText("");
     } catch (error) {
       console.error("Send message error:", error);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -146,7 +150,7 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
   }, []);
 
   const sendEditedMessage = async () => {
-    if (!editingMessage) return;
+    if (!editingMessage || isSending) return;
 
     const editedMessage = new CometChat.TextMessage(
       editingMessage.receiverId,
@@ -156,6 +160,7 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
 
     editedMessage.setId(editingMessage.id);
 
+    setIsSending(true);
     try {
       const response = await CometChat.editMessage(editedMessage);
       addMessage(response);
@@ -163,6 +168,8 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
       setText("");
     } catch (err) {
       console.error("Edit message failed", err);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -248,7 +255,12 @@ function MessageComposer({ receiver, isGroup, isBlocked, threadParent = null }) 
       )}
       
       {/* SEND BUTTON */}
-      <button className="send-button" onClick={handleSend}>
+      <button 
+        className="send-button" 
+        onClick={handleSend}
+        disabled={isSending}
+        style={{ opacity: isSending ? 0.5 : 1, cursor: isSending ? 'not-allowed' : 'pointer' }}
+      >
         <img src={send} alt="Send"  />
       </button>
 

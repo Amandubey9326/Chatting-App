@@ -297,9 +297,9 @@ const CallHistory = () => {
   const handleCallItemClick = (call) => {
     // Navigate to chat with the other party
     if (call.receiverType === CometChat.RECEIVER_TYPE.GROUP) {
-      navigate(`/group/${call.otherParty.guid}`, { state: { group: call.otherParty } });
+      navigate(`/chat/group/${call.otherParty.guid}`, { state: { group: call.otherParty } });
     } else {
-      navigate(`/message/${call.otherParty.uid}`, { state: { user: call.otherParty } });
+      navigate(`/chat/message/${call.otherParty.uid}`, { state: { user: call.otherParty } });
     }
   };
 
@@ -320,9 +320,9 @@ const CallHistory = () => {
         console.log("Call initiated from history", outgoingCall);
         // Navigate to the chat screen where the call UI will be handled
         if (call.receiverType === CometChat.RECEIVER_TYPE.GROUP) {
-          navigate(`/group/${call.otherParty.guid}`, { state: { group: call.otherParty } });
+          navigate(`/chat/group/${call.otherParty.guid}`, { state: { group: call.otherParty } });
         } else {
-          navigate(`/message/${call.otherParty.uid}`, { state: { user: call.otherParty } });
+          navigate(`/chat/message/${call.otherParty.uid}`, { state: { user: call.otherParty } });
         }
       })
       .catch((error) => {

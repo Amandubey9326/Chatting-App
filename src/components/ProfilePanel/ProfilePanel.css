@@ -218,9 +218,45 @@
 .members-list ul { list-style: none; padding: 0; margin: 0; display:flex; flex-direction:column; gap:8px }
 .member-item { display:flex; justify-content:space-between; align-items:center; padding:8px; border-radius:8px; border:1px solid #f0f0f0 }
 .member-left { display:flex; gap:8px; align-items:center }
-.member-right { display:flex; gap:8px; align-items:center }
-.role-select { padding:6px 8px; border-radius:6px; border:1px solid #ddd; background:#fff }
-.member-scope { font-size:12px; color:#666 }
+.member-right { display:flex; gap:8px; align-items:center; flex-wrap: wrap }
+.role-select { padding:6px 8px; border-radius:6px; border:1px solid #ddd; background:#fff; font-size: 12px }
+.member-scope { font-size:12px; color:#666; padding: 4px 8px; background: #f0f0f0; border-radius: 4px }
+
+/* Kick and Ban buttons */
+.kick-btn, .ban-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid;
+  background: white;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.kick-btn {
+  border-color: #ff9800;
+  color: #ff9800;
+}
+
+.kick-btn:hover {
+  background: #ff9800;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(255, 152, 0, 0.3);
+}
+
+.ban-btn {
+  border-color: #e53935;
+  color: #e53935;
+}
+
+.ban-btn:hover {
+  background: #e53935;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(229, 57, 53, 0.3);
+}
 
 
 /* Delete Chat Button Specific Styling */

@@ -4,7 +4,7 @@ import { CometChat } from "@cometchat/chat-sdk-javascript";
 import "./Group.css";
 import { Plus, } from "lucide";
 import { PlusIcon } from "lucide-react";
-const Group = () => {
+const Group = ({ onCreateGroup }) => {
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -15,6 +15,13 @@ const Group = () => {
   const [password, setPassword] = useState("");
 
   const navigate = useNavigate();
+
+  // Expose create group function to parent
+  useEffect(() => {
+    if (onCreateGroup) {
+      onCreateGroup(() => () => setShowCreateModal(true));
+    }
+  }, [onCreateGroup]);
 
   // FETCH GROUPS
   const fetchGroups = async () => {
@@ -86,17 +93,6 @@ const Group = () => {
 
   return (
     <div>
-      {/* HEADER */}
-      <div className="group-header">
-        <h2>Groups</h2>
-        <button
-          className="create-group-btn"
-          onClick={() => setShowCreateModal(true)}
-        >
-        <div><PlusIcon/></div>
-        </button>
-      </div>
-
       {/* GROUP LIST */}
       <div className="group-list">
         {loading ? (
@@ -108,9 +104,44 @@ const Group = () => {
             <div
               className="group-card"
               key={group.guid}
-              onClick={() =>
-                navigate(`/group/${group.guid}`, { state: { group } })
-              }
+              onClick={async () => {
+                try {
+                  // For public groups, auto-join
+                  if (group.type === CometChat.GROUP_TYPE.PUBLIC) {
+                    try {
+                      await CometChat.joinGroup(group.guid, CometChat.GROUP_TYPE.PUBLIC);
+                    } catch (joinErr) {
+                      // If already a member, ignore the error and proceed
+                      if (joinErr.code !== 'ERR_ALREADY_JOINED') {
+                        throw joinErr;
+                      }
+                    }
+                    navigate(`/chat/group/${group.guid}`, { state: { group } });
+                    return;
+                  }
+
+                  // For protected groups, ask for password
+                  if (group.type === CometChat.GROUP_TYPE.PROTECTED) {
+                    const password = prompt("Enter group password");
+                    if (!password) return;
+                    try {
+                      await CometChat.joinGroup(group.guid, CometChat.GROUP_TYPE.PROTECTED, password);
+                    } catch (joinErr) {
+                      if (joinErr.code !== 'ERR_ALREADY_JOINED') {
+                        throw joinErr;
+                      }
+                    }
+                    navigate(`/chat/group/${group.guid}`, { state: { group } });
+                    return;
+                  }
+
+                  // For private groups, just navigate (user must be added by admin)
+                  navigate(`/chat/group/${group.guid}`, { state: { group } });
+                } catch (err) {
+                  console.error("Group join failed:", err);
+                  alert(err?.message || "Unable to join group");
+                }
+              }}
             >
               {group.icon ? (
                 <img src={group.icon} alt="" className="group-avatar" />

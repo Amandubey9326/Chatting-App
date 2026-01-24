@@ -1,29 +1,37 @@
 .message-header {
   position: sticky;
   top: 0;
-  height: 60px;
+  height: 70px;
   width: 100%;
   display: flex;
   align-items: center;
-  background: #ffffff;
-  padding: 10px 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 12px 20px;
   z-index: 1000;
-  border-bottom: 1px solid #e0e0e0;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  border-bottom: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 .back-icon {
-  height: 25px;
-  margin-right: 10px;
+  height: 28px;
+  margin-right: 12px;
   cursor: pointer;
+  filter: brightness(0) invert(1);
+  transition: transform 0.2s ease;
+}
+
+.back-icon:hover {
+  transform: scale(1.1);
 }
 
 .avatar-image {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  margin-right: 10px;
+  margin-right: 12px;
   object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .header-info {
@@ -32,29 +40,37 @@
 }
 
 .header-title {
-  font-weight: bold;
-  font-size: 16px;
+  font-weight: 700;
+  font-size: 18px;
+  color: #ffffff;
+  letter-spacing: -0.3px;
 }
 
 .user-status {
-  font-size: 12px;
-  color: gray;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
 }
 
 .call-icons {
   margin-left: auto;
   display: flex;
-  gap: 15px;
-  height: 20px;
+  gap: 18px;
+  height: 30px;
   cursor: pointer;
 }
 
 .call-icons img {
-  transition: transform 0.2s ease;
+  transition: all 0.2s ease;
+  filter: brightness(0) invert(1);
+  padding: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .call-icons img:hover {
-  transform: scale(1.1);
+  transform: scale(1.15);
+  background: rgba(255, 255, 255, 0.25);
 }
 .chat-wrapper {
   display: flex;
@@ -70,12 +86,18 @@
   flex-direction: column;
   flex: 1;
   overflow: hidden;
+  transition: margin-right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* When thread is open, reserve 30vw on the right for the thread panel */
+/* When thread is open, reserve space on the right for the thread panel */
 .chat-container.thread-open {
-  margin-right: 30vw;
-  transition: margin-right 240ms ease;
+  margin-right: 35vw;
+}
+
+@media (max-width: 768px) {
+  .chat-container.thread-open {
+    margin-right: 0;
+  }
 }
 
 .chat-container.shrink {
@@ -85,9 +107,11 @@
 /* Profile panel */
 .profile-panel {
   width: 30%;
-  border-left: 1px solid #ddd;
-  padding:6px 16px;
-  background: #e6dddd;
+  border-left: none;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  box-shadow: -4px 0 12px rgba(0,0,0,0.1);
   /* overflow-y: auto; */
 }
 

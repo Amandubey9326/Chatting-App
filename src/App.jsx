@@ -33,11 +33,7 @@ const ConditionalCallUI = ({ incomingCall, outgoingCall, callState, setCallState
   const location = useLocation();
   
   // Check if user is in a chat screen (message or group)
-  const isInChatScreen = location.pathname.startsWith('/message/') || location.pathname.startsWith('/group/');
-  
-  // Always show incoming calls regardless of current screen
-  // Only show outgoing calls when user is in chat screen
-  const shouldShowCallUI = incomingCall || (outgoingCall && isInChatScreen);
+  const isInChatScreen = location.pathname.startsWith('/chat/message/') || location.pathname.startsWith('/chat/group/');
   
   // Debug logging
   useEffect(() => {
@@ -47,15 +43,14 @@ const ConditionalCallUI = ({ incomingCall, outgoingCall, callState, setCallState
         isInChatScreen,
         hasIncomingCall: !!incomingCall,
         hasOutgoingCall: !!outgoingCall,
-        callState,
-        shouldShowCallUI
+        callState
       });
     }
-  }, [incomingCall, outgoingCall, callState, location.pathname, isInChatScreen, shouldShowCallUI]);
+  }, [incomingCall, outgoingCall, callState, location.pathname, isInChatScreen]);
   
   // Always show CallUI for incoming calls, regardless of screen
-  // For outgoing calls, only show when in chat screen OR when call is accepted (to show call screen)
-  const shouldShow = incomingCall || (outgoingCall && (isInChatScreen || callState === "accepted"));
+  // For outgoing calls, show when in chat screen
+  const shouldShow = incomingCall || (outgoingCall && isInChatScreen);
   
   if (shouldShow) {
     return (
@@ -244,55 +239,31 @@ const App = () => {
           path="/" 
           element={
             isLoggedIn ? 
-            <Users user={user} onLogout={handleLogout} /> : 
+            <Users user={user} onLogout={handleLogout} globalCallState={{
+              incomingCall,
+              outgoingCall,
+              callState,
+              setIncomingCall,
+              setOutgoingCall,
+              setCallState,
+              clearCall
+            }} /> : 
             <LoginPage onLogin={handleLogin} />
           } 
         />
         <Route 
-          path="/chat" 
+          path="/chat/*" 
           element={
             isLoggedIn ? 
-            <Users user={user} onLogout={handleLogout} /> : 
-            <LoginPage onLogin={handleLogin} />
-          } 
-        />
-        <Route 
-          path="/message/:uid" 
-          element={
-            isLoggedIn ? 
-            <MessageHeader 
-              user={user}
-              onLogout={handleLogout}
-              globalCallState={{
-                incomingCall,
-                outgoingCall,
-                callState,
-                setIncomingCall,
-                setOutgoingCall,
-                setCallState,
-                clearCall
-              }}
-            /> :
-            <LoginPage onLogin={handleLogin} />
-          } 
-        />
-        <Route 
-          path="/group/:guid" 
-          element={
-            isLoggedIn ?
-            <GroupChat 
-              user={user}
-              onLogout={handleLogout}
-              globalCallState={{
-                incomingCall,
-                outgoingCall,
-                callState,
-                setIncomingCall,
-                setOutgoingCall,
-                setCallState,
-                clearCall
-              }}
-            /> :
+            <Users user={user} onLogout={handleLogout} globalCallState={{
+              incomingCall,
+              outgoingCall,
+              callState,
+              setIncomingCall,
+              setOutgoingCall,
+              setCallState,
+              clearCall
+            }} /> : 
             <LoginPage onLogin={handleLogin} />
           } 
         />

@@ -1,109 +1,177 @@
 /* Container for all group items */
 .group-list {
-  max-height: 80vh;       /* Set height for scrollable list */
-  overflow-y: auto;        /* Vertical scroll if items exceed height */
+  max-height: 100%;
+  overflow-y: auto;
   padding: 10px;
-  margin-top: 10px;
-scrollbar-width: none;   
+  scrollbar-width: none;
+}
+
+.group-list::-webkit-scrollbar {
+  display: none;
 }
 
 /* Each group item */
 .group-item {
-  padding: 10px;
+  padding: 0;
   cursor: pointer;
-  transition: background-color 0.3s;
-  margin-bottom: 10px;
-  height: 50px;
+  transition: all 0.3s ease;
+  margin-bottom: 0;
+  height: auto;
+  font-weight: 600;
+  color: #2c3e50;
 }
 .group-card{
   display: flex;
   flex-direction: row;
-   border-bottom: 1px solid #240f0f;
-    border-radius: 4px;
+  border-bottom: 1px solid #e8e8e8;
+  border-radius: 8px;
   align-items: center;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
 }
 /* Hover effect */
 .group-card:hover {
- background-color: #948f9c;
-  color: white;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
 }
 
 .loading-text{
-  color: #7d4adb;
-  
-}
-
-.group-avatar{
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  margin-right: 10px;
-  object-fit: cover;
-
-}
-
-.group-avatar {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  object-fit: cover;
+  color: #667eea;
+  text-align: center;
+  padding: 20px;
+  font-weight: 600;
 }
 
 /* Letter Avatar */
 .fallback-avatar {
-  background-color: #1a222b;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 20px;
+  font-weight: 700;
   text-transform: uppercase;
 }
-.group-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-}
 
-.create-group-btn {
-  font-size: 30px;
-  padding: 4px 10px;
-  cursor: pointer;
+.group-avatar{
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: none;
-  /* background: #ffffff; */
-  /* color: #072af3; */
+  margin-right: 12px;
+  object-fit: cover;
+  border: 2px solid #e8e8e8;
+  flex-shrink: 0;
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 10000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-box {
-  background: #f7ebeb;
-  padding: 20px;
-  width: 300px;
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  padding: 30px;
+  width: 400px;
+  max-width: 90%;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  
+  gap: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-box h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .modal-box input,
 .modal-box select {
-  padding: 8px;
+  padding: 14px 18px;
+  border: 2px solid #e8e8e8;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  font-weight: 500;
+}
+
+.modal-box input:focus,
+.modal-box select:focus {
+  border-color: #667eea;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modal-actions button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-actions button:first-child {
+  background: rgba(0, 0, 0, 0.05);
+  color: #333;
+}
+
+.modal-actions button:first-child:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.modal-actions button:last-child {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.modal-actions button:last-child:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
 }

@@ -6,7 +6,8 @@ export const useMessages = () => useContext(MessageContext);
 
 export const MessageProvider = ({ children }) => {
 
-  // Only store messages for CURRENT CHAT
+  // Store messages for multiple chats with caching
+  const [messageCache, setMessageCache] = useState({}); // { "user_uid123": [...], "group_guid456": [...] }
   const [messages, setMessages] = useState([]);
   const [activeChat, setActiveChat] = useState(null); // { id, type }
 
@@ -14,10 +15,19 @@ export const MessageProvider = ({ children }) => {
   const [threadParent, setThreadParent] = useState(null);
 
   // ============================
-  // FETCH MESSAGES
+  // FETCH MESSAGES WITH CACHING
   // ============================
-  const fetchMessages = async (id, type) => {
+  const fetchMessages = async (id, type, forceRefresh = false) => {
+    const cacheKey = `${type}_${id}`;
+    
+    // Set active chat immediately
     setActiveChat({ id, type });
+
+    // If we have cached messages and not forcing refresh, use them
+    if (!forceRefresh && messageCache[cacheKey]) {
+      setMessages(messageCache[cacheKey]);
+      return;
+    }
 
     let request;
 
@@ -34,15 +44,16 @@ export const MessageProvider = ({ children }) => {
     }
 
     const msgs = await request.fetchPrevious();
-    // console.log("Fetched messages:", msgs);
 
-    const filteredMessages = msgs.filter((msg) => !msg?.action);
-    // console.log("Filtered Messages:", filteredMessages);
-
-    setMessages(filteredMessages);
+    // Update both cache and current messages
+    setMessageCache(prev => ({
+      ...prev,
+      [cacheKey]: msgs
+    }));
+    setMessages(msgs);
 
     // mark as read for fetched messages (so sender gets read receipts)
-    markMessagesAsRead(filteredMessages);
+    markMessagesAsRead(msgs);
   };
 
   // try to mark messages as read for the currently logged in user
@@ -79,18 +90,31 @@ export const MessageProvider = ({ children }) => {
   // ============================
   // ADD / UPSERT MESSAGE
   // Keeps message list consistent for edits/deletes
+  // Updates both current messages and cache
   // ============================
   const addMessage = (message) => {
     setMessages((prev) => {
       const idx = prev.findIndex((m) => m.id === message.id);
+      let newMessages;
       if (idx !== -1) {
         // update existing
-        const newArr = [...prev];
-        newArr[idx] = { ...newArr[idx], ...message };
-        return newArr;
+        newMessages = [...prev];
+        newMessages[idx] = { ...newMessages[idx], ...message };
+      } else {
+        // append new
+        newMessages = [...prev, message];
       }
-      // append new
-      return [...prev, message];
+      
+      // Update cache for active chat
+      if (activeChat) {
+        const cacheKey = `${activeChat.type}_${activeChat.id}`;
+        setMessageCache(cache => ({
+          ...cache,
+          [cacheKey]: newMessages
+        }));
+      }
+      
+      return newMessages;
     });
   };
 
@@ -98,8 +122,8 @@ export const MessageProvider = ({ children }) => {
   // Reactions helpers
   // ============================
   const applyReaction = (messageId, emoji, userId, action = 'add') => {
-    setMessages((prev) =>
-      prev.map((msg) => {
+    setMessages((prev) => {
+      const newMessages = prev.map((msg) => {
         if (msg.id !== messageId) return msg;
 
         const reactions = { ...(msg.reactions || {}) };
@@ -114,8 +138,19 @@ export const MessageProvider = ({ children }) => {
         }
 
         return { ...msg, reactions };
-      })
-    );
+      });
+      
+      // Update cache for active chat
+      if (activeChat) {
+        const cacheKey = `${activeChat.type}_${activeChat.id}`;
+        setMessageCache(cache => ({
+          ...cache,
+          [cacheKey]: newMessages
+        }));
+      }
+      
+      return newMessages;
+    });
   };
 
   const addReaction = async (message, emoji) => {
@@ -168,15 +203,24 @@ export const MessageProvider = ({ children }) => {
   // HANDLE DELETED MESSAGE
   // ============================
   const markMessageDeleted = (deletedMsg) => {
-    setMessages((prev) =>
-      prev.map((msg) =>
+    setMessages((prev) => {
+      const newMessages = prev.map((msg) =>
         msg.id === deletedMsg.id
           ? { ...msg, deletedAt: deletedMsg.deletedAt || Math.floor(Date.now()/1000), isDeleted: true }
           : msg
-      )
-    );
-
-  
+      );
+      
+      // Update cache for active chat
+      if (activeChat) {
+        const cacheKey = `${activeChat.type}_${activeChat.id}`;
+        setMessageCache(cache => ({
+          ...cache,
+          [cacheKey]: newMessages
+        }));
+      }
+      
+      return newMessages;
+    });
   };
 
   // ============================

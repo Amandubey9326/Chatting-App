@@ -7,6 +7,7 @@ import { TrashIcon } from "lucide-react";
 const ConversationList = () => {
   const [conversations, setConversations] = useState([]);
   const [userStatuses, setUserStatuses] = useState({});
+  const [unreadCounts, setUnreadCounts] = useState({});
   const navigate = useNavigate();
 
   const fetchConversations = () => {
@@ -20,9 +21,22 @@ const ConversationList = () => {
         setConversations(conversationList);
         // Fetch online status for all users in conversations
         fetchUserStatuses(conversationList);
+        // Update unread counts
+        updateUnreadCounts(conversationList);
       },
       (error) => console.log("Error fetching conversations:", error)
     );
+  };
+
+  const updateUnreadCounts = (conversationList) => {
+    const counts = {};
+    conversationList.forEach(conv => {
+      const unreadCount = conv.getUnreadMessageCount();
+      if (unreadCount > 0) {
+        counts[conv.getConversationId()] = unreadCount;
+      }
+    });
+    setUnreadCounts(counts);
   };
 
   const fetchUserStatuses = async (conversationList) => {
@@ -93,16 +107,37 @@ const ConversationList = () => {
     const userOrGroup = conv.getConversationWith();
     const isGroup = conv.getConversationType() === "group";
 
+    // Clear unread count for this conversation
+    setUnreadCounts(prev => {
+      const newCounts = { ...prev };
+      delete newCounts[conv.getConversationId()];
+      return newCounts;
+    });
+
     if (!isGroup) {
-      navigate(`/message/${userOrGroup.uid}`, { state: { user: userOrGroup } });
+      navigate(`/chat/message/${userOrGroup.uid}`, { state: { user: userOrGroup } });
       return;
     }
 
     const group = userOrGroup;
 
     try {
-      const loggedUser = await CometChat.getLoggedinUser();
+      // For public groups, try to join automatically
+      if (group.type === CometChat.GROUP_TYPE.PUBLIC) {
+        try {
+          await CometChat.joinGroup(group.guid, CometChat.GROUP_TYPE.PUBLIC);
+        } catch (joinErr) {
+          // If already a member, ignore the error and proceed
+          if (joinErr.code !== 'ERR_ALREADY_JOINED') {
+            throw joinErr;
+          }
+        }
+        navigate(`/chat/group/${group.guid}`, { state: { group } });
+        return;
+      }
 
+      // For protected/private groups, check membership first
+      const loggedUser = await CometChat.getLoggedinUser();
       const memberRequest = new CometChat.GroupMembersRequestBuilder(group.guid)
         .setLimit(100)
         .build();
@@ -111,9 +146,7 @@ const ConversationList = () => {
       const isMember = members.some((m) => m.uid === loggedUser.uid);
 
       if (!isMember) {
-        if (group.type === CometChat.GROUP_TYPE.PUBLIC) {
-          await CometChat.joinGroup(group.guid, CometChat.GROUP_TYPE.PUBLIC);
-        } else if (group.type === CometChat.GROUP_TYPE.PROTECTED) {
+        if (group.type === CometChat.GROUP_TYPE.PROTECTED) {
           const password = prompt("Enter group password");
           if (!password) return;
           await CometChat.joinGroup(group.guid, CometChat.GROUP_TYPE.PROTECTED, password);
@@ -123,7 +156,7 @@ const ConversationList = () => {
         }
       }
 
-      navigate(`/group/${group.guid}`, { state: { group } });
+      navigate(`/chat/group/${group.guid}`, { state: { group } });
 
     } catch (err) {
       console.error("Group join failed:", err);
@@ -193,6 +226,13 @@ const ConversationList = () => {
                   : "Tap to start conversation"}
               </div>
             </div>
+
+            {/* UNREAD COUNT BADGE */}
+            {unreadCounts[conv.getConversationId()] > 0 && (
+              <div className="unread-badge">
+                {unreadCounts[conv.getConversationId()]}
+              </div>
+            )}
 
             {/* DELETE ICON */}
             <span

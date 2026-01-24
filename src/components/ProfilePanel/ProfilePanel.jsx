@@ -279,45 +279,21 @@ function ProfilePanel({ conversation, isGroup, onClose, setLeftGroup }) {
     if (!uid) return;
     
     try {
-      // Try different approaches for adding a single member
-      let success = false;
+      // Create GroupMember object
+      const member = new CometChat.GroupMember(uid, CometChat.GROUP_MEMBER_SCOPE.PARTICIPANT);
       
-      // Approach 1: Simple UID
-      try {
-        await CometChat.addMembersToGroup(conversation.guid, [uid]);
-        success = true;
-      } catch (e1) {
-        // Approach 2: Object with uid
-        try {
-          await CometChat.addMembersToGroup(conversation.guid, [{ uid }]);
-          success = true;
-        } catch (e2) {
-          // Approach 3: GroupMember object
-          try {
-            let member;
-            if (typeof CometChat.GroupMember === 'function') {
-              member = new CometChat.GroupMember(uid, CometChat.GROUP_MEMBER_SCOPE.PARTICIPANT);
-            } else {
-              member = { uid, scope: CometChat.GROUP_MEMBER_SCOPE?.PARTICIPANT || 'participant' };
-            }
-            await CometChat.addMembersToGroup(conversation.guid, [member]);
-            success = true;
-          } catch (e3) {
-            throw new Error('Unable to add member with any method');
-          }
-        }
-      }
+      // Add member to group (third parameter is banned members list, empty array)
+      await CometChat.addMembersToGroup(conversation.guid, [member], []);
       
-      if (success) {
-        // refresh members
-        const request = new CometChat.GroupMembersRequestBuilder(conversation.guid).setLimit(100).build();
-        const fetched = await request.fetchNext();
-        setMembers(fetched || []);
-        alert('Member added successfully');
-      }
+      // Refresh members
+      const request = new CometChat.GroupMembersRequestBuilder(conversation.guid).setLimit(100).build();
+      const fetched = await request.fetchNext();
+      setMembers(fetched || []);
+      alert('Member added successfully');
+      
     } catch (e) {
-      console.error('add member failed', e);
-      alert(e?.message || 'Unable to add member');
+      console.error('Add member failed:', e);
+      alert(e?.message || 'Unable to add member. Error: ' + (e?.code || 'Unknown'));
     }
   };
 
@@ -408,75 +384,45 @@ function ProfilePanel({ conversation, isGroup, onClose, setLeftGroup }) {
                 if (selectedUsers.size === 0) return alert('Select at least one user');
                 
                 try {
-                  // Create an array of user IDs
-                  const membersToAdd = Array.from(selectedUsers);
-                  console.log('Attempting to add members:', membersToAdd);
+                  const GUID = conversation.guid;
+                  const membersToAdd = Array.from(selectedUsers).map(uid => 
+                    new CometChat.GroupMember(uid, CometChat.GROUP_MEMBER_SCOPE.PARTICIPANT)
+                  );
                   
-                  let success = false;
+                  console.log('Adding members to group:', GUID);
+                  console.log('Members to add:', membersToAdd);
+                  console.log('Current user scope:', currentUserScope);
                   
-                  // Approach 1: Simple array of UIDs
-                  try {
-                    console.log('Trying approach 1: Simple UIDs');
-                    await CometChat.addMembersToGroup(conversation.guid, membersToAdd);
-                    console.log('Approach 1 succeeded');
-                    success = true;
-                  } catch (e1) {
-                    console.log('Approach 1 failed:', e1.message);
-                    
-                    // Approach 2: Array of objects with uid property
-                    try {
-                      console.log('Trying approach 2: Objects with uid');
-                      const memberObjects = membersToAdd.map(uid => ({ uid }));
-                      await CometChat.addMembersToGroup(conversation.guid, memberObjects);
-                      console.log('Approach 2 succeeded');
-                      success = true;
-                    } catch (e2) {
-                      console.log('Approach 2 failed:', e2.message);
-                      
-                      // Approach 3: Try with scope property
-                      try {
-                        console.log('Trying approach 3: Objects with uid and scope');
-                        const memberObjectsWithScope = membersToAdd.map(uid => ({ 
-                          uid, 
-                          scope: 'participant' 
-                        }));
-                        await CometChat.addMembersToGroup(conversation.guid, memberObjectsWithScope);
-                        console.log('Approach 3 succeeded');
-                        success = true;
-                      } catch (e3) {
-                        console.log('Approach 3 failed:', e3.message);
-                        
-                        // Approach 4: Try with different scope constant
-                        try {
-                          console.log('Trying approach 4: Using GROUP_MEMBER_SCOPE constant');
-                          const memberObjectsWithConstant = membersToAdd.map(uid => ({ 
-                            uid, 
-                            scope: CometChat.GROUP_MEMBER_SCOPE?.PARTICIPANT || 'participant'
-                          }));
-                          await CometChat.addMembersToGroup(conversation.guid, memberObjectsWithConstant);
-                          console.log('Approach 4 succeeded');
-                          success = true;
-                        } catch (e4) {
-                          console.log('Approach 4 failed:', e4.message);
-                          throw new Error('All approaches failed. Please check CometChat SDK documentation.');
-                        }
-                      }
-                    }
+                  // Verify user has permission
+                  if (currentUserScope !== 'owner' && currentUserScope !== 'admin') {
+                    throw new Error('Only group owners and admins can add members');
                   }
                   
-                  if (success) {
-                    // refresh members list
-                    const request = new CometChat.GroupMembersRequestBuilder(conversation.guid).setLimit(100).build();
-                    const fetched = await request.fetchNext();
-                    setMembers(fetched || []);
-                    setSelectedUsers(new Set());
-                    setShowAddPanel(false);
-                    alert('Members added successfully');
+                  // Add members using official CometChat API
+                  const response = await CometChat.addMembersToGroup(GUID, membersToAdd, []);
+                  console.log('Add members response:', response);
+                  
+                  // Refresh members list
+                  const request = new CometChat.GroupMembersRequestBuilder(GUID)
+                    .setLimit(100)
+                    .build();
+                  const fetched = await request.fetchNext();
+                  setMembers(fetched || []);
+                  
+                  // Update group object with new member count
+                  if (conversation) {
+                    conversation.membersCount = fetched.length;
                   }
                   
-                } catch (e) {
-                  console.error('Add members failed:', e);
-                  alert(e?.message || 'Failed to add members. Please check console for details.');
+                  setSelectedUsers(new Set());
+                  setShowAddPanel(false);
+                  alert('Members added successfully!');
+                  
+                } catch (error) {
+                  console.error('Add members failed:', error);
+                  const errorMessage = error?.message || error?.details?.message || 'Failed to add members';
+                  const errorCode = error?.code || error?.details?.code || 'Unknown';
+                  alert(`Error: ${errorMessage}\nCode: ${errorCode}`);
                 }
               }}>Add selected</button>
               <button onClick={() => { setSelectedUsers(new Set()); setShowAddPanel(false); }}>Cancel</button>
@@ -501,40 +447,124 @@ function ProfilePanel({ conversation, isGroup, onClose, setLeftGroup }) {
 
                   {/* Role change select (owner/admin can change others' scope) */}
                   {(isOwner || currentUserScope === 'admin') && (m.scope !== 'owner' && m.uid !== loggedUser?.uid) && (
-                    <select
-                      className="role-select"
-                      value={m.scope || m.role || 'participant'}
-                      onChange={async (e) => {
-                        const newScope = e.target.value;
-                        try {
-                          // Attempt a few SDK methods to update scope (different SDK versions expose different names)
-                          let success = false;
-                          if (typeof CometChat.updateMembersScope === 'function') {
-                            await CometChat.updateMembersScope(conversation.guid, [{ uid: m.uid }], newScope);
-                            success = true;
-                          } else if (typeof CometChat.updateMemberScope === 'function') {
-                            await CometChat.updateMemberScope(conversation.guid, m.uid, newScope);
-                            success = true;
-                          } else if (typeof CometChat.updateGroupMemberScope === 'function') {
-                            await CometChat.updateGroupMemberScope(conversation.guid, m.uid, newScope);
-                            success = true;
+                    <>
+                      <select
+                        className="role-select"
+                        value={m.scope || m.role || 'participant'}
+                        onChange={async (e) => {
+                          const newScope = e.target.value;
+                          try {
+                            // Attempt a few SDK methods to update scope (different SDK versions expose different names)
+                            let success = false;
+                            if (typeof CometChat.updateMembersScope === 'function') {
+                              await CometChat.updateMembersScope(conversation.guid, [{ uid: m.uid }], newScope);
+                              success = true;
+                            } else if (typeof CometChat.updateMemberScope === 'function') {
+                              await CometChat.updateMemberScope(conversation.guid, m.uid, newScope);
+                              success = true;
+                            } else if (typeof CometChat.updateGroupMemberScope === 'function') {
+                              await CometChat.updateGroupMemberScope(conversation.guid, m.uid, newScope);
+                              success = true;
+                            }
+
+                            if (!success) throw new Error('SDK does not expose a scope update method');
+
+                            // update UI
+                            setMembers(prev => prev.map(pm => pm.uid === m.uid ? { ...pm, scope: newScope } : pm));
+                            alert('Role updated');
+                          } catch (err) {
+                            console.error('Change scope failed', err);
+                            alert(err?.message || 'Unable to change role');
+                          }
+                        }}
+                      >
+                        <option value="admin">Admin</option>
+                        <option value="moderator">Moderator</option>
+                        <option value="participant">Participant</option>
+                      </select>
+
+                      {/* Kick Button */}
+                      <button
+                        className="kick-btn"
+                        onClick={async () => {
+                          if (!window.confirm(`Are you sure you want to kick ${m.name || m.uid} from the group?`)) {
+                            return;
                           }
 
-                          if (!success) throw new Error('SDK does not expose a scope update method');
+                          try {
+                            const GUID = conversation.guid;
+                            const UID = m.uid;
 
-                          // update UI
-                          setMembers(prev => prev.map(pm => pm.uid === m.uid ? { ...pm, scope: newScope } : pm));
-                          alert('Role updated');
-                        } catch (err) {
-                          console.error('Change scope failed', err);
-                          alert(err?.message || 'Unable to change role');
-                        }
-                      }}
-                    >
-                      <option value="admin">Admin</option>
-                      <option value="moderator">Moderator</option>
-                      <option value="participant">Participant</option>
-                    </select>
+                            console.log('Kicking member:', { GUID, UID });
+
+                            // Kick member using CometChat.kickGroupMember
+                            await CometChat.kickGroupMember(GUID, UID);
+
+                            console.log('Member kicked successfully');
+
+                            // Remove from local members list
+                            setMembers(prev => prev.filter(pm => pm.uid !== UID));
+
+                            // Update group member count
+                            if (conversation) {
+                              conversation.membersCount = Math.max((conversation.membersCount || 1) - 1, 0);
+                            }
+
+                            alert(`${m.name || m.uid} has been kicked from the group`);
+
+                          } catch (error) {
+                            console.error('Kick member failed:', error);
+                            const errorMessage = error?.message || 'Failed to kick member';
+                            const errorCode = error?.code || 'Unknown';
+                            alert(`Error: ${errorMessage}\nCode: ${errorCode}`);
+                          }
+                        }}
+                        title="Kick member"
+                      >
+                        Kick
+                      </button>
+
+                      {/* Ban Button */}
+                      <button
+                        className="ban-btn"
+                        onClick={async () => {
+                          if (!window.confirm(`Are you sure you want to ban ${m.name || m.uid} from the group? They will not be able to rejoin.`)) {
+                            return;
+                          }
+
+                          try {
+                            const GUID = conversation.guid;
+                            const UID = m.uid;
+
+                            console.log('Banning member:', { GUID, UID });
+
+                            // Ban member using CometChat.banGroupMember
+                            await CometChat.banGroupMember(GUID, UID);
+
+                            console.log('Member banned successfully');
+
+                            // Remove from local members list
+                            setMembers(prev => prev.filter(pm => pm.uid !== UID));
+
+                            // Update group member count
+                            if (conversation) {
+                              conversation.membersCount = Math.max((conversation.membersCount || 1) - 1, 0);
+                            }
+
+                            alert(`${m.name || m.uid} has been banned from the group`);
+
+                          } catch (error) {
+                            console.error('Ban member failed:', error);
+                            const errorMessage = error?.message || 'Failed to ban member';
+                            const errorCode = error?.code || 'Unknown';
+                            alert(`Error: ${errorMessage}\nCode: ${errorCode}`);
+                          }
+                        }}
+                        title="Ban member"
+                      >
+                        Ban
+                      </button>
+                    </>
                   )}
                 </div>
               </li>

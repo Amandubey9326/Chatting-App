@@ -1,74 +1,137 @@
 .composer-container {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px;
+  gap: 10px;
+  padding: 16px 20px;
   width: 100%;
   box-sizing: border-box;
-  border-top: 1px solid #e0e0e0;
-  background: #fff;
+  border-top: none;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
   bottom: 0;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
 }
 
 
 .composer-input {
   flex: 1;
-  padding: 12px 18px;
+  padding: 14px 20px;
   font-size: 15px;
   border-radius: 25px;
-  border: 1px solid #ccc;
+  border: 2px solid #e8e8e8;
   outline: none;
-  background: #fafafa;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.composer-input::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
 }
 
 .composer-input:focus {
-  border-color: #4caf50;
-  box-shadow: 0 0 4px rgba(76,175,80,0.3);
+  border-color: #667eea;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1),
+              0 4px 12px rgba(102, 126, 234, 0.15);
+  transform: translateY(-1px);
 }
 
 .send-button {
   border: none;
-  width: 38px;
-  height: 38px;
-  background: transparent;
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.send-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+
+.send-button:active {
+  transform: translateY(0);
 }
 
 .send-button img {
-  width: 28px;
-  height: 28px;
-  filter: invert(39%) sepia(98%) saturate(749%) hue-rotate(174deg) brightness(91%) contrast(87%);
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1);
 }
 
 .attach-menu {
   position: absolute;
-  bottom: 60px;
-  right: 15px;
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 8px 20px rgba(0,0,0,.15);
-  padding: 10px;
+  bottom: 75px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 150px;
+  gap: 8px;
+  width: 170px;
+  border: 1px solid rgba(102, 126, 234, 0.2);
 }
 
 .attached-button {
   border: none;
-  background: transparent;
+  background: rgba(102, 126, 234, 0.1);
   cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.attached-button:hover {
+  background: rgba(102, 126, 234, 0.2);
+  transform: scale(1.05);
 }
 
 .attach-menu label {
   cursor: pointer;
-  padding: 8px;
-  border-radius: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2c3e50;
 }
 
 .attach-menu label:hover {
-  background: #f0f0f0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  transform: translateX(4px);
+}
+
+.cancel-edit {
+  padding: 8px 16px;
+  background: rgba(231, 76, 60, 0.1);
+  border: 2px solid #e74c3c;
+  border-radius: 20px;
+  color: #e74c3c;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 13px;
+}
+
+.cancel-edit:hover {
+  background: #e74c3c;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
 }

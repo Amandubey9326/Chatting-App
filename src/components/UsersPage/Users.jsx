@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Routes, Route, useLocation } from "react-router-dom";
 import { CometChat } from "@cometchat/chat-sdk-javascript";
 import Group from "../Groups/Group";
 import chatting from "../../assets/chatting.png";
@@ -8,14 +8,21 @@ import phone from "../../assets/phone.png";
 import ConversationList from "../ConersationMessage/ConversationMessage";
 import CallHistory from "../calling/CallHistory";
 import user_page_user from "../../assets/user_page_user.png";
+import MessageHeader from "../MessageHeader/Messageheader";
+import GroupChat from "../Groups/GroupChat";
 import "./Users.css";
 
-function Users({ user, onLogout }) {
+function Users({ user, onLogout, globalCallState }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState(localStorage.getItem("activeTab") || "chat");
   const [userStatuses, setUserStatuses] = useState({});
-  const navigate = useNavigate(null);
+  const [createGroupHandler, setCreateGroupHandler] = useState(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Check if we're on a chat route
+  const isChatOpen = location.pathname.startsWith('/chat/message/') || location.pathname.startsWith('/chat/group/');
 
 
   useEffect(() => {
@@ -112,7 +119,11 @@ function Users({ user, onLogout }) {
     return (
       <div className="users-list">
         {users.map((user) => (
-          <div key={user.uid} className="user-item">
+          <div 
+            key={user.uid} 
+            className="user-item"
+            onClick={() => navigate(`/chat/message/${user.uid}`, { state: { user } })}
+          >
             <div className="avatar-container">
               <img
                 src={user.avatar || "https://www.cometchat.com/assets/images/avatars/1.png"}
@@ -123,14 +134,9 @@ function Users({ user, onLogout }) {
                 <div className="online-indicator"></div>
               )}
             </div>
-            <div
-              className="start-chat"
-              onClick={() => navigate(`/message/${user.uid}`, { state: { user } })}
-            >
-            {user.name}
-
+            <div className="user-name">
+              {user.name}
             </div>
-            <></>
           </div>
         ))}
       </div>
@@ -142,55 +148,104 @@ function Users({ user, onLogout }) {
 
   return (
     <div className="users-page">
-      <div>
-        {user && (
-          <div>
-          </div>
-        )}
+      {/* Left Sidebar - 25% */}
+      <div className="left-sidebar">
+        <div className="sidebar-header">
+          <h2>
+            {activeTab === "chat" && "Chats"}
+            {activeTab === "user" && "Users"}
+            {activeTab === "group" && "Groups"}
+            {activeTab === "calls" && "Calls"}
+          </h2>
+          {activeTab === "group" ? (
+            <button onClick={() => {
+              if (createGroupHandler) {
+                createGroupHandler();
+              }
+            }}>
+              + New
+            </button>
+          ) : (
+            <button onClick={onLogout}>Logout</button>
+          )}
+        </div>
+
+        <div className="main-content">
+          {activeTab === "chat" && <ConversationList />}
+          {activeTab === "user" && <UserList />}
+          {activeTab === "group" && <Group onCreateGroup={setCreateGroupHandler} />}
+          {activeTab === "calls" && <CallHistory />}
+        </div>
+
+        {/* Footer Navigation */}
+        <div className="footer">
+          <button
+            className={`footer-button ${activeTab === "chat" ? "active" : ""}`}
+            onClick={() => setActiveTab("chat")}
+          >
+            <img src={chatting} alt="Chat" />
+            <span>Chat</span>
+          </button>
+
+          <button
+            className={`footer-button ${activeTab === "calls" ? "active" : ""}`}
+            onClick={() => setActiveTab("calls")}
+          >
+            <img src={phone} alt="Calls" />
+            <span>Calls</span>
+          </button>
+
+          <button
+            className={`footer-button ${activeTab === "user" ? "active" : ""}`}
+            onClick={() => setActiveTab("user")}
+          >
+            <img src={user_page_user} alt="User" />
+            <span>User</span>
+          </button>
+
+          <button
+            className={`footer-button ${activeTab === "group" ? "active" : ""}`}
+            onClick={() => setActiveTab("group")}
+          >
+            <img src={people} alt="Group" />
+            <span>Group</span>
+          </button>
+        </div>
       </div>
 
-      <div className="main-content">
-        {activeTab === "chat" && <><h2>Chat</h2>  <button onClick={onLogout}>Logout</button><ConversationList /></>}
-        {activeTab === "user" && (<><h2>Users</h2><UserList /></>)}
-        {activeTab === "group" && <Group />}
-        {activeTab === "calls" && <><h2>Calls</h2><CallHistory /></>}
-      </div>
-
-      {/* Footer Navigation */}
-      <div className="footer">
-        <button
-          className={`footer-button ${activeTab === "chat" ? "active" : ""}`}
-          onClick={() => setActiveTab("chat")}
-        >
-          <img src={chatting} alt="Chat" />
-          <span >Chat</span>
-        </button>
-
-        <button
-          className={`footer-button ${activeTab === "calls" ? "active" : ""}`}
-          onClick={() => setActiveTab("calls")}
-        >
-          <img src={phone} alt="Calls" />
-          <span>Calls</span>
-        </button>
-
-        <button
-          className={`footer-button ${activeTab === "user" ? "active" : ""}`}
-          onClick={() => setActiveTab("user")}
-        >
-          <img src={user_page_user} alt="User" />
-          <span>User</span>
-        </button>
-
-        <button
-          className={`footer-button ${activeTab === "group" ? "active" : ""}`}
-          onClick={() => setActiveTab("group")}
-        >
-          <img src={people} alt=" " />
-          <span>Group</span>
-        </button>
-
-
+      {/* Right Panel - 75% for chat */}
+      <div className="right-panel">
+        <Routes>
+          <Route 
+            path="/message/:uid" 
+            element={
+              <MessageHeader 
+                user={user}
+                onLogout={onLogout}
+                globalCallState={globalCallState}
+              />
+            } 
+          />
+          <Route 
+            path="/group/:guid" 
+            element={
+              <GroupChat 
+                user={user}
+                onLogout={onLogout}
+                globalCallState={globalCallState}
+              />
+            } 
+          />
+          <Route 
+            path="*" 
+            element={
+              <div className="empty-chat">
+                <div className="empty-chat-icon">💬</div>
+                <div>Select a conversation to start chatting</div>
+              </div>
+            } 
+          />
+        </Routes>
       </div>
     </div>
   );
