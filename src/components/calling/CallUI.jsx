@@ -1,4 +1,5 @@
 import { CometChat } from "@cometchat/chat-sdk-javascript";
+import { CometChatCalls } from "@cometchat/calls-sdk-javascript";
 import { useState, useEffect } from "react";
 import "./CallUI.css";
 
@@ -68,13 +69,22 @@ const CallUI = ({
   const handleEndCall = () => {
     const sessionId = incomingCall?.sessionId || outgoingCall?.sessionId;
     if (sessionId) {
-      CometChat.rejectCall(sessionId, CometChat.CALL_STATUS.ENDED)
+      // End the call using CometChat.endCall
+      CometChat.endCall(sessionId)
         .then(() => {
-          console.log("Call ended");
+          console.log("Call ended successfully");
+          // Clear active call and end session
+          CometChat.clearActiveCall();
+          try {
+            CometChatCalls.endSession();
+          } catch (error) {
+            console.log("No active session to end:", error);
+          }
           clearCall();
         })
         .catch((error) => {
           console.error("Error ending call:", error);
+          // Still clear the call UI even if there's an error
           clearCall();
         });
     } else {

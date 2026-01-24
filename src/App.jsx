@@ -5,15 +5,10 @@ import Users from "./components/UsersPage/Users";
 import MessageHeader from "./components/MessageHeader/Messageheader";
 import GroupChat from "./components/Groups/GroupChat";
 import { CometChat } from "@cometchat/chat-sdk-javascript";
+import { CometChatCalls } from "@cometchat/calls-sdk-javascript";
 import CallListener from "./components/calling/CallListener";
 import CallUI from "./components/calling/CallUI";
 import CallScreen from "./components/calling/CallScreen";
-// // import  from "./components/Calls/callInit";
-// import { CallProvider } from "./Context/CallContext";
-// import IncomingCall from "./components/Calls/IncomingCall";
-// import ActiveCall from "./components/Calls/ActiveCall";
-// import OutgoingCall from "./components/Calls/OutgoingCall";
-// import CallDebug from "./components/Calls/CallDebug";
 
 import "./App.css";
 
@@ -99,6 +94,7 @@ const App = () => {
   useEffect(() => {
     const initializeApp = async () => {
       try {
+        // Initialize Chat SDK
         const appSetting = new CometChat.AppSettingsBuilder()
           .subscribePresenceForAllUsers()
           .setRegion(region)
@@ -107,6 +103,15 @@ const App = () => {
 
         await CometChat.init(appID, appSetting);
         console.log("CometChat initialized");
+
+        // Initialize Calls SDK
+        const callAppSettings = new CometChatCalls.CallAppSettingsBuilder()
+          .setAppId(appID)
+          .setRegion(region)
+          .build();
+
+        await CometChatCalls.init(callAppSettings);
+        console.log("CometChat Calls SDK initialized");
         
         // Check if user is already logged in
         try {

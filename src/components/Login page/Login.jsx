@@ -69,21 +69,24 @@ const LoginPage = ({ onLogin }) => {
   };
 
   return (
-    <div className="login-container">
-      <h2>Login to Chatting App</h2>
-      <input
-        type="text"
-        value={uid}
-        onChange={(e) => setUid(e.target.value)}
-        placeholder="Enter your UID"
-      />
-      <button 
-      onClick={handleLogin}
-       className="login-button"
-      //  disabled={!isInitialized}
-       >
-       Login
+    <div className="login-page">
+      <div className="login-container">
+        <h2>Login to Chatting App</h2>
+        <input
+          type="text"
+          value={uid}
+          onChange={(e) => setUid(e.target.value)}
+          placeholder="Enter your UID"
+          onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+        />
+        <button 
+          onClick={handleLogin}
+          className="login-button" 
+          disabled={!uid.trim()}
+        >
+          Login
         </button>
+      </div>
     </div>
   );
 };
